@@ -63,51 +63,15 @@ function App() {
         setMode('builder')
       } catch (error) {
         console.error('Error generating form:', error)
-        // Fallback to manual generation if API fails
-        generateFormFromQueryFallback(query)
-        setShowBuilder(true)
+        // Show error message instead of fallback
+        alert('Failed to generate form using AI. Please try again or create questions manually using the form builder.')
         setMode('builder')
+        setShowBuilder(true)
       }
     }
   }
 
-  const generateFormFromQueryFallback = (query) => {
-    // Fallback form generation if Gemini API fails
-    const sampleQuestions = []
 
-    if (query.toLowerCase().includes('contact')) {
-      sampleQuestions.push(
-        { id: Date.now() + 1, question: "What's your name?", type: 'text', placeholder: 'Enter your full name' },
-        { id: Date.now() + 2, question: "What's your email address?", type: 'text', placeholder: 'Enter your email' },
-        { id: Date.now() + 3, question: "What's your message?", type: 'textarea', placeholder: 'Enter your message' }
-      )
-    } else if (query.toLowerCase().includes('survey') || query.toLowerCase().includes('feedback')) {
-      sampleQuestions.push(
-        { id: Date.now() + 1, question: "How would you rate our service?", type: 'radio', options: ['Excellent', 'Good', 'Average', 'Poor'] },
-        { id: Date.now() + 2, question: "What can we improve?", type: 'textarea', placeholder: 'Share your suggestions' },
-        { id: Date.now() + 3, question: "Would you recommend us to others?", type: 'radio', options: ['Yes', 'No', 'Maybe'] }
-      )
-    } else if (query.toLowerCase().includes('registration') || query.toLowerCase().includes('signup')) {
-      sampleQuestions.push(
-        { id: Date.now() + 1, question: "What's your full name?", type: 'text', placeholder: 'Enter your full name' },
-        { id: Date.now() + 2, question: "What's your email?", type: 'text', placeholder: 'Enter your email address' },
-        { id: Date.now() + 3, question: "Choose your preferred category", type: 'select', options: ['General', 'Premium', 'VIP'] }
-      )
-    } else {
-      // Default questions for any other query
-      sampleQuestions.push(
-        { id: Date.now() + 1, question: "What's your name?", type: 'text', placeholder: 'Enter your name' },
-        { id: Date.now() + 2, question: "Tell us more about your needs", type: 'textarea', placeholder: 'Describe what you need' }
-      )
-    }
-
-    setFormConfig(prev => ({
-      ...prev,
-      questions: sampleQuestions,
-      title: "Custom Form",
-      description: "Generated form based on your request"
-    }))
-  }
 
   if (mode === 'preview') {
     return (
