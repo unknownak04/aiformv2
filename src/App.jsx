@@ -1,12 +1,24 @@
 import React, { useState } from 'react'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import FormBuilder from './components/FormBuilder'
 import FormPreview from './components/FormPreview'
+import { LoginForm } from './components/auth/LoginForm'
+import { RegisterForm } from './components/auth/RegisterForm'
+import { Dashboard } from './components/Dashboard'
+
 import { PlaceholdersAndVanishInput } from './components/ui/placeholders-and-vanish-input'
 import { generateFormFromPrompt } from './utils/geminiApi'
 import { sampleImages } from './data/sampleImages'
 import { sampleVideos } from './data/sampleVideos'
 
-function App() {
+// Protected Route Component
+const ProtectedRoute = ({ children }) => {
+  const token = localStorage.getItem("token");
+  return token ? children : <Navigate to="/login" />;
+};
+
+// Form Builder Wrapper Component
+function FormBuilderApp() {
   const [mode, setMode] = useState('builder') // 'builder', 'preview', or 'processing'
   const [searchQuery, setSearchQuery] = useState('')
   const [showBuilder, setShowBuilder] = useState(false) // Track if user has started building
@@ -84,7 +96,7 @@ function App() {
 
   if (mode === 'processing') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      <div className="min-h-screen">
         {/* Glassmorphism Navigation */}
         <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50">
           <nav
@@ -118,7 +130,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen">
       {/* Glassmorphism Navigation */}
       <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50">
         <nav
@@ -237,5 +249,66 @@ function App() {
     </div>
   )
 }
+
+// Main App Component with Routing
+function App() {
+  return (
+    <Router>
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/login" element={<LoginForm />} />
+        <Route path="/register" element={<RegisterForm />} />
+        <Route path="/home" element={<FormBuilderApp />} />
+
+        {/* Protected Routes - COMMENTED OUT FOR DEVELOPMENT */}
+        {/* <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/builder"
+          element={
+            <ProtectedRoute>
+              <FormBuilderApp />
+            </ProtectedRoute>
+          }
+        /> */}
+
+        {/* Development Routes - Direct access without authentication */}
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/builder" element={<FormBuilderApp />} />
+
+        {/* Default redirect */}
+        <Route path="/" element={<Navigate to="/home" />} />
+      </Routes>
+    </Router>
+  )
+}
+
+// Uncomment one of these to test individual pages:
+
+// Test Login Page
+// function App() {
+//   return <LoginForm />
+// }
+
+// Test Register Page  
+// function App() {
+//   return <RegisterForm />
+// }
+
+// Test Dashboard Page
+// function App() {
+//   return <Dashboard />
+// }
+
+// Test Form Builder Page
+// function App() {
+//   return <FormBuilderApp />
+// }
 
 export default App

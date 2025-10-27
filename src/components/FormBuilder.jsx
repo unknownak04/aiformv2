@@ -1,11 +1,19 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
+import { Card, CardContent } from "@/components/ui/card"
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
 
 const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos }) => {
   const [backgroundMedia, setBackgroundMedia] = useState(formConfig.backgroundMedia)
   const [selectedMediaData, setSelectedMediaData] = useState(formConfig.selectedMediaData)
   const [questions, setQuestions] = useState(formConfig.questions || [])
-  const [mediaType, setMediaType] = useState('image') // 'image' or 'video'
+
   const [newQuestion, setNewQuestion] = useState({
     id: Date.now(),
     question: '',
@@ -134,90 +142,86 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos }) =
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Builder Panel */}
         <div className="space-y-6">
-          <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">
+          <div 
+            className="rounded-xl p-6 backdrop-blur-lg border border-white/20 shadow-2xl"
+            style={{
+              background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
+              backdropFilter: 'blur(20px)',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
+            }}
+          >
+            <h2 className="text-lg font-semibold text-white mb-4">
               Form Settings
             </h2>
             
-            {/* Media Type Selector */}
-            <div className="mb-4">
-              <div className="flex space-x-4">
-                <button
-                  onClick={() => setMediaType('image')}
-                  className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                    mediaType === 'image'
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  Images
-                </button>
-                <button
-                  onClick={() => setMediaType('video')}
-                  className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                    mediaType === 'video'
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  Videos
-                </button>
-              </div>
-            </div>
-
-            {/* Sample Media */}
+            {/* Media Carousel */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Choose Sample Background
+              <label className="block text-sm font-medium text-white/80 mb-3">
+                Choose Background Media
               </label>
-              <div className="grid grid-cols-2 gap-3 mb-4">
-                {(mediaType === 'image' ? sampleImages : sampleVideos).slice(0, 6).map((media) => (
-                  <div
-                    key={media.id}
-                    onClick={() => handleSampleMediaSelect(media)}
-                    className={`cursor-pointer rounded-lg overflow-hidden border-2 transition-all ${
-                      backgroundMedia === media.url
-                        ? 'border-blue-500 ring-2 ring-blue-200'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    {media.type === 'video' ? (
-                      <video
-                        src={media.url}
-                        className="w-full h-20 object-cover"
-                        muted
-                        loop
-                        onMouseEnter={(e) => e.target.play()}
-                        onMouseLeave={(e) => e.target.pause()}
-                      />
-                    ) : (
-                      <img
-                        src={media.url}
-                        alt={media.name}
-                        className="w-full h-20 object-cover"
-                      />
-                    )}
-                    <div className="p-2 bg-white">
-                      <p className="text-xs text-gray-600 truncate">{media.name}</p>
-                      <p className="text-xs text-gray-400">
-                        {media.width}×{media.height} {media.type === 'video' && '📹'}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <Carousel className="w-full max-w-full">
+                <CarouselContent className="-ml-2 md:-ml-4">
+                  {[...sampleImages, ...sampleVideos].map((media) => (
+                    <CarouselItem key={media.id} className="pl-2 md:pl-4 basis-1/2 md:basis-1/3">
+                      <div className="p-1">
+                        <Card 
+                          className={`cursor-pointer transition-all duration-300 overflow-hidden ${
+                            backgroundMedia === media.url
+                              ? 'ring-2 ring-white/60 border-white/60'
+                              : 'border-white/20 hover:border-white/40'
+                          }`}
+                          onClick={() => handleSampleMediaSelect(media)}
+                          style={{
+                            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
+                            backdropFilter: 'blur(10px)',
+                            border: backgroundMedia === media.url ? '2px solid rgba(255, 255, 255, 0.6)' : '1px solid rgba(255, 255, 255, 0.2)'
+                          }}
+                        >
+                          <CardContent className="p-0">
+                            <div className="aspect-[4/3] relative overflow-hidden rounded-lg">
+                              {media.type === 'video' ? (
+                                <video
+                                  src={media.url}
+                                  className="w-full h-full object-cover"
+                                  muted
+                                  loop
+                                  onMouseEnter={(e) => e.target.play()}
+                                  onMouseLeave={(e) => e.target.pause()}
+                                />
+                              ) : (
+                                <img
+                                  src={media.url}
+                                  alt={media.name}
+                                  className="w-full h-full object-cover"
+                                />
+                              )}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+                <CarouselPrevious />
+                <CarouselNext />
+              </Carousel>
             </div>
 
             {/* Custom Media Upload */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Or Upload Custom {mediaType === 'image' ? 'Image' : 'Video'}
+              <label className="block text-sm font-medium text-white/80 mb-2">
+                Or Upload Custom Media
               </label>
               <input
                 type="file"
-                accept={mediaType === 'image' ? 'image/*' : 'video/*'}
+                accept="image/*,video/*"
                 onChange={handleBackgroundUpload}
-                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                className="block w-full text-sm text-white/80 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:text-white transition-all duration-300"
+                style={{
+                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(255, 255, 255, 0.2)'
+                }}
               />
               {backgroundMedia && selectedMediaData && (
                 <div className="mt-3">
@@ -246,14 +250,21 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos }) =
           </div>
 
           {/* Add Question */}
-          <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+          <div 
+            className="rounded-xl p-6 backdrop-blur-lg border border-white/20 shadow-2xl"
+            style={{
+              background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
+              backdropFilter: 'blur(20px)',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
+            }}
+          >
+            <h3 className="text-lg font-semibold text-white mb-4">
               Add Question
             </h3>
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-white/80 mb-1">
                   Question Text
                 </label>
                 <input
@@ -261,18 +272,28 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos }) =
                   value={newQuestion.question}
                   onChange={(e) => setNewQuestion({...newQuestion, question: e.target.value})}
                   placeholder="Enter your question..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 placeholder-white/60 text-white"
+                  style={{
+                    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                    backdropFilter: 'blur(20px)',
+                    border: '1px solid rgba(255, 255, 255, 0.2)'
+                  }}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-white/80 mb-1">
                   Question Type
                 </label>
                 <select
                   value={newQuestion.type}
                   onChange={(e) => setNewQuestion({...newQuestion, type: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 text-white"
+                  style={{
+                    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                    backdropFilter: 'blur(20px)',
+                    border: '1px solid rgba(255, 255, 255, 0.2)'
+                  }}
                 >
                   <option value="text">Text Input</option>
                   <option value="textarea">Textarea</option>
@@ -282,7 +303,7 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos }) =
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-white/80 mb-1">
                   Placeholder Text
                 </label>
                 <input
@@ -290,13 +311,18 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos }) =
                   value={newQuestion.placeholder}
                   onChange={(e) => setNewQuestion({...newQuestion, placeholder: e.target.value})}
                   placeholder="Enter placeholder text..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 placeholder-white/60 text-white"
+                  style={{
+                    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                    backdropFilter: 'blur(20px)',
+                    border: '1px solid rgba(255, 255, 255, 0.2)'
+                  }}
                 />
               </div>
 
               {(newQuestion.type === 'select' || newQuestion.type === 'radio') && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-white/80 mb-1">
                     Options
                   </label>
                   <div className="space-y-2">
@@ -311,14 +337,19 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos }) =
                             setNewQuestion({...newQuestion, options: newOptions})
                           }}
                           placeholder={`Option ${index + 1}`}
-                          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="flex-1 px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 placeholder-white/60 text-white"
+                          style={{
+                            backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                            backdropFilter: 'blur(20px)',
+                            border: '1px solid rgba(255, 255, 255, 0.2)'
+                          }}
                         />
                         <button
                           onClick={() => {
                             const newOptions = (newQuestion.options || []).filter((_, idx) => idx !== index)
                             setNewQuestion({...newQuestion, options: newOptions})
                           }}
-                          className="px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="px-3 py-2 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors"
                         >
                           ×
                         </button>
@@ -329,7 +360,7 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos }) =
                         ...newQuestion, 
                         options: [...(newQuestion.options || []), '']
                       })}
-                      className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                      className="text-white/80 hover:text-white text-sm font-medium transition-colors"
                     >
                       + Add Option
                     </button>
@@ -339,7 +370,13 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos }) =
 
               <button
                 onClick={addQuestion}
-                className="w-full bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600 transition-colors"
+                className="w-full py-2 px-4 rounded-lg text-white font-medium transition-all duration-300 hover:scale-105"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(0, 0, 0, 0.3) 50%, rgba(255, 255, 255, 0.1) 100%)',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(255, 255, 255, 0.3)',
+                  boxShadow: '0 8px 32px rgba(0, 0, 0, 0.15)'
+                }}
               >
                 Add Question
               </button>
@@ -348,21 +385,36 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos }) =
 
           {/* Questions List */}
           {questions.length > 0 && (
-            <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            <div 
+              className="rounded-xl p-6 backdrop-blur-lg border border-white/20 shadow-2xl"
+              style={{
+                background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
+                backdropFilter: 'blur(20px)',
+                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
+              }}
+            >
+              <h3 className="text-lg font-semibold text-white mb-4">
                 Questions ({questions.length})
               </h3>
               <div className="space-y-3">
                 {questions.map((question, index) => (
-                  <div key={question.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div 
+                    key={question.id} 
+                    className="flex items-center justify-between p-3 rounded-lg"
+                    style={{
+                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                      backdropFilter: 'blur(10px)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)'
+                    }}
+                  >
                     <div>
-                      <span className="text-sm text-gray-500">#{index + 1}</span>
-                      <p className="font-medium text-gray-900">{question.question}</p>
-                      <p className="text-sm text-gray-500 capitalize">{question.type}</p>
+                      <span className="text-sm text-white/60">#{index + 1}</span>
+                      <p className="font-medium text-white">{question.question}</p>
+                      <p className="text-sm text-white/60 capitalize">{question.type}</p>
                     </div>
                     <button
                       onClick={() => removeQuestion(question.id)}
-                      className="text-red-600 hover:bg-red-50 p-2 rounded-lg"
+                      className="text-red-400 hover:bg-red-500/20 p-2 rounded-lg transition-colors"
                     >
                       ×
                     </button>
@@ -375,8 +427,15 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos }) =
 
         {/* Live Preview */}
         <div className="lg:sticky lg:top-6">
-          <div className="bg-white rounded-xl shadow-sm p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+          <div 
+            className="rounded-xl p-6 backdrop-blur-lg border border-white/20 shadow-2xl"
+            style={{
+              background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
+              backdropFilter: 'blur(20px)',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
+            }}
+          >
+            <h3 className="text-lg font-semibold text-white mb-4">
               Live Preview
             </h3>
             <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 min-h-[400px]">
